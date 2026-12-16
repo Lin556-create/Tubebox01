@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TubeBox">
+<meta name="theme-color" content="#0e0e10">
+<title>TubeBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0e10; --panel:#17171a; --panel2:#1f1f23; --line:#2a2a30;
+    --text:#f2f2f3; --muted:#9a9aa3; --accent:#ff3b30; --accent2:#ff6a5f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
+  .logo svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+  h1{font-size:20px;font-weight:700;letter-spacing:-.3px}
+  .count{margin-left:auto;font-size:13px;color:var(--muted)}
+
+  form{display:flex;gap:8px;margin-bottom:18px}
+  .inputbox{flex:1;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 6px 0 14px;transition:border-color .15s}
+  .inputbox:focus-within{border-color:var(--accent)}
+  input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:16px;padding:13px 0}
+  input::placeholder{color:#66666e}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+  .paste{background:var(--panel2);color:var(--muted);font-size:13px;padding:7px 10px;font-weight:500}
+  .paste:hover{color:var(--text)}
+  .add{background:var(--accent);color:#fff;font-weight:600;padding:0 20px;border-radius:12px;font-size:15px}
+  .add:hover{background:var(--accent2)}
+  .msg{font-size:13px;color:var(--accent2);margin:-10px 0 14px 4px;min-height:0}
+
+  .layout{display:grid;grid-template-columns:1fr;gap:20px}
+  @media(min-width:900px){.layout{grid-template-columns:minmax(0,1fr) 340px}}
+
+  .player{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;position:relative;border:1px solid var(--line)}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px;font-size:14px;line-height:1.5}
+  .empty b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+  .now{margin-top:12px;display:flex;gap:10px;align-items:flex-start}
+  .now h2{font-size:16px;font-weight:600;line-height:1.35;flex:1}
+  .now a{color:var(--muted);font-size:13px;text-decoration:none;white-space:nowrap;padding:6px 10px;background:var(--panel);border-radius:8px}
+  .now a:hover{color:var(--text)}
+  .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .chip{background:var(--panel);color:var(--muted);font-size:13px;padding:8px 12px;border:1px solid var(--line)}
+  .chip:hover{color:var(--text)}
+  .chip.on{color:#fff;border-color:var(--accent);background:rgba(255,59,48,.15)}
+
+  .side h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;margin-bottom:10px;display:flex;align-items:center}
+  .side h3 input{font-size:13px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-left:auto;width:140px;text-transform:none;letter-spacing:0}
+  .list{display:flex;flex-direction:column;gap:6px}
+  .item{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;cursor:pointer;position:relative;border:1px solid transparent}
+  .item:hover{background:var(--panel)}
+  .item.active{background:var(--panel);border-color:var(--line)}
+  .item.active::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--accent)}
+  .thumb{width:120px;flex:none;aspect-ratio:16/9;border-radius:7px;background:#222 center/cover;position:relative}
+  .badge{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.8);font-size:10px;padding:2px 5px;border-radius:4px;font-weight:600}
+  .meta{flex:1;min-width:0}
+  .meta .t{font-size:13.5px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta .a{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .del{opacity:0;background:none;color:var(--muted);font-size:18px;width:30px;height:30px;flex:none}
+  .item:hover .del{opacity:1}
+  @media(hover:none){.del{opacity:.6}}
+  .del:hover{color:var(--accent2);background:var(--panel2)}
+  .none{color:var(--muted);font-size:14px;padding:20px 6px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></div>
+    <h1>TubeBox</h1>
+    <span class="count" id="count"></span>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <div class="inputbox">
+      <input id="url" type="url" inputmode="url" placeholder="Paste a YouTube link…" aria-label="YouTube link">
+      <button type="button" class="paste" id="pasteBtn">Paste</button>
+    </div>
+    <button class="add" type="submit">Add</button>
+  </form>
+  <div class="msg" id="msg"></div>
+
+  <div class="layout">
+    <section>
+      <div class="player" id="player">
+        <div class="empty"><div><b>Nothing playing</b>Paste a YouTube link above — videos, Shorts, live streams and playlists all work.</div></div>
+      </div>
+      <div class="now" id="now" hidden>
+        <h2 id="nowTitle"></h2>
+        <a id="nowLink" href="#" target="_blank" rel="noopener">Open on YouTube ↗</a>
+      </div>
+      <div class="controls" id="controls" hidden>
+        <button class="chip" id="prevBtn">⏮ Previous</button>
+        <button class="chip" id="nextBtn">Next ⏭</button>
+        <button class="chip" id="autoBtn">Autoplay next</button>
+        <button class="chip" id="loopBtn">Loop</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h3>Library <input id="search" type="search" placeholder="Search"></h3>
+      <div class="list" id="list"></div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+(() => {
+  const KEY = 'tubebox.v1';
+  const $ = id => document.getElementById(id);
+  let state = { videos: [], current: null, autoplay: true, loop: false };
+  let ytPlayer = null;
+
+  // ---- storage ----
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.videos)) state = { ...state, ...s }; } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+  // ---- link parsing ----
+  function parse(raw) {
+    raw = (raw || '').trim();
+    if (!raw) return null;
+    if (/^[\w-]{11}$/.test(raw)) return { kind: 'video', id: raw, start: 0 };
+    let u;
+    try { u = new URL(raw.startsWith('http') ? raw : 'https://' + raw); } catch { return null; }
+    const host = u.hostname.replace(/^(www\.|m\.|music\.)/, '');
+    const list = u.searchParams.get('list');
+    const start = parseTime(u.searchParams.get('t') || u.searchParams.get('start') || (u.hash.match(/t=([^&]+)/) || [])[1]);
+    let id = null;
+    if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+    else if (/youtube(-nocookie)?\.com$/.test(host)) {
+      if (u.pathname === '/watch') id = u.searchParams.get('v');
+      else {
+        const m = u.pathname.match(/^\/(embed|shorts|live|v|e)\/([\w-]{11})/);
+        if (m) id = m[2];
+      }
+      if (!id && list && u.pathname === '/playlist') return { kind: 'playlist', id: list, start: 0 };
+    } else return null;
+    if (id && /^[\w-]{11}$/.test(id)) return { kind: 'video', id, list: list || null, start };
+    if (list) return { kind: 'playlist', id: list, start: 0 };
+    return null;
+  }
+  function parseTime(t) {
+    if (!t) return 0;
+    if (/^\d+$/.test(t)) return +t;
+    const m = t.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/);
+    return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+  }
+  const key = v => v.kind + ':' + v.id;
+  const watchUrl = v => v.kind === 'playlist'
+    ? `https://www.youtube.com/playlist?list=${v.id}`
+    : `https://www.youtube.com/watch?v=${v.id}${v.start ? '&t=' + v.start + 's' : ''}`;
+  const thumbUrl = v => v.kind === 'video' ? `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg` : (v.thumb || '');
+
+  // ---- title lookup (best effort) ----
+  async function fetchMeta(v) {
+    try {
+      const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(watchUrl(v)));
+      if (!r.ok) throw 0;
+      const d = await r.json();
+      v.title = d.title || v.title; v.author = d.author_name || v.author;
+      if (d.thumbnail_url && v.kind === 'playlist') v.thumb = d.thumbnail_url;
+    } catch {
+      try {
+        const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent(watchUrl(v)));
+        const d = await r.json();
+        if (d.title) { v.title = d.title; v.author = d.author_name || v.author; }
+        if (d.thumbnail_url && v.kind === 'playlist') v.thumb = d.thumbnail_url;
+      } catch {}
+    }
+    save(); render();
+  }
+
+  // ---- add ----
+  function add(raw) {
+    const v = parse(raw);
+    if (!v) { flash("That doesn't look like a YouTube link."); return; }
+    const existing = state.videos.find(x => key(x) === key(v));
+    if (existing) { play(key(existing)); flash('Already in your library — playing it.'); return; }
+    v.title = v.kind === 'playlist' ? 'YouTube playlist' : 'YouTube video';
+    v.author = ''; v.added = Date.now();
+    state.videos.unshift(v);
+    save(); play(key(v)); fetchMeta(v);
+    $('url').value = '';
+  }
+  function flash(t) { $('msg').textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => $('msg').textContent = '', 3500); }
+
+  // ---- playback ----
+  function play(k) {
+    const v = state.videos.find(x => key(x) === k);
+    if (!v) return;
+    state.current = k; save();
+    const opts = {
+      host: 'https://www.youtube-nocookie.com',
+      width: '100%', height: '100%',
+      playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1, start: v.start || 0 },
+      events: { onStateChange: onState, onError: onErr }
+    };
+    if (v.kind === 'playlist') { opts.playerVars.listType = 'playlist'; opts.playerVars.list = v.id; }
+    else { opts.videoId = v.id; if (v.list) opts.playerVars.list = v.list; }
+
+    if (window.YT && YT.Player) {
+      $('player').innerHTML = '<div id="yt"></div>';
+      ytPlayer = new YT.Player('yt', opts);
+    } else {
+      // Fallback: plain iframe if the API script couldn't load
+      const p = new URLSearchParams({ autoplay: 1, rel: 0, playsinline: 1, start: v.start || 0 });
+      if (v.kind === 'playlist') p.set('list', v.id);
+      const src = v.kind === 'playlist'
+        ? `https://www.youtube-nocookie.com/embed/videoseries?${p}`
+        : `https://www.youtube-nocookie.com/embed/${v.id}?${p}`;
+      $('player').innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    }
+    render();
+    if (innerWidth < 900) $('player').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function onState(e) {
+    if (e.data !== 0) return; // ended
+    const v = cur(); if (!v || v.kind === 'playlist') return;
+    if (state.loop) { ytPlayer.seekTo(v.start || 0); ytPlayer.playVideo(); }
+    else if (state.autoplay) step(1, false);
+  }
+  function onErr() {
+    const v = cur(); if (!v) return;
+    $('player').innerHTML = `<div class="empty"><div><b>This video can't play here</b>The uploader has blocked embedding, or it's private.<br><br><a href="${watchUrl(v)}" target="_blank" rel="noopener" style="color:#ff6a5f">Watch on YouTube ↗</a></div></div>`;
+  }
+  const cur = () => state.videos.find(x => key(x) === state.current);
+  function step(dir, wrap = true) {
+    const i = state.videos.findIndex(x => key(x) === state.current);
+    let j = i + dir;
+    if (j < 0 || j >= state.videos.length) { if (!wrap) return; j = (j + state.videos.length) % state.videos.length; }
+    play(key(state.videos[j]));
+  }
+  function remove(k) {
+    const wasCurrent = state.current === k;
+    state.videos = state.videos.filter(x => key(x) !== k);
+    if (wasCurrent) {
+      state.current = null; ytPlayer = null;
+      $('player').innerHTML = '<div class="empty"><div><b>Nothing playing</b>Pick something from your library.</div></div>';
+    }
+    save(); render();
+  }
+
+  // ---- render ----
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  function render() {
+    const q = $('search').value.trim().toLowerCase();
+    const vids = state.videos.filter(v => !q || (v.title + ' ' + v.author).toLowerCase().includes(q));
+    $('count').textContent = state.videos.length ? `${state.videos.length} saved` : '';
+    $('list').innerHTML = vids.length ? vids.map(v => `
+      <div class="item ${key(v) === state.current ? 'active' : ''}" data-k="${esc(key(v))}">
+        <div class="thumb" style="background-image:url('${esc(thumbUrl(v))}')">${v.kind === 'playlist' ? '<span class="badge">PLAYLIST</span>' : ''}</div>
+        <div class="meta"><div class="t">${esc(v.title)}</div><div class="a">${esc(v.author)}</div></div>
+        <button class="del" data-del="${esc(key(v))}" aria-label="Remove">×</button>
+      </div>`).join('')
+      : `<div class="none">${q ? 'No matches.' : 'Your saved videos will appear here.'}</div>`;
+    const c = cur();
+    $('now').hidden = $('controls').hidden = !c;
+    if (c) { $('nowTitle').textContent = c.title; $('nowLink').href = watchUrl(c); }
+    $('autoBtn').classList.toggle('on', state.autoplay);
+    $('loopBtn').classList.toggle('on', state.loop);
+  }
+
+  // ---- events ----
+  $('form').addEventListener('submit', e => { e.preventDefault(); add($('url').value); });
+  $('url').addEventListener('paste', () => setTimeout(() => { if (parse($('url').value)) add($('url').value); }, 0));
+  $('pasteBtn').addEventListener('click', async () => {
+    try { const t = await navigator.clipboard.readText(); $('url').value = t; add(t); }
+    catch { $('url').focus(); flash('Long-press the box and choose Paste.'); }
+  });
+  $('list').addEventListener('click', e => {
+    const d = e.target.closest('[data-del]');
+    if (d) { e.stopPropagation(); remove(d.dataset.del); return; }
+    const it = e.target.closest('.item'); if (it) play(it.dataset.k);
+  });
+  $('search').addEventListener('input', render);
+  $('prevBtn').onclick = () => step(-1);
+  $('nextBtn').onclick = () => step(1);
+  $('autoBtn').onclick = () => { state.autoplay = !state.autoplay; if (state.autoplay) state.loop = false; save(); render(); };
+  $('loopBtn').onclick = () => { state.loop = !state.loop; if (state.loop) state.autoplay = false; save(); render(); };
+
+  // Share-target style: open with ?url=... or #https://... to add instantly
+  const incoming = new URLSearchParams(location.search).get('url') || new URLSearchParams(location.search).get('text');
+  if (incoming) add(incoming);
+
+  render();
+  window.onYouTubeIframeAPIReady = () => { if (state.current && !ytPlayer) { /* wait for user tap */ } };
+})();
+</script>
+</body>
+</html>
